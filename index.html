@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHS Final Marks Calculator | Method 2 - Combined Internal Score</title>
+    <style>
+        :root {
+            --primary-blue: #1a73e8;
+            --light-blue: #e8f0fe;
+            --secondary-blue: #4285f4;
+            --success-green: #0f9d58;
+            --warning-orange: #f9ab00;
+            --danger-red: #d93025;
+            --border-color: #dadce0;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --background-light: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 6px solid var(--primary-blue);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary-blue);
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header h1 i {
+            font-size: 1.2em;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        
+        .organization {
+            display: inline-block;
+            background: var(--light-blue);
+            color: var(--primary-blue);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+        
+        .method-info {
+            background: #fff8e1;
+            border: 1px solid var(--warning-orange);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .method-info h3 {
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .method-info ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .method-info li {
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+        
+        .highlight {
+            background: var(--light-blue);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1em;
+        }
+        
+        .label-hint {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            font-weight: normal;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .blue-cell {
+            background-color: var(--light-blue) !important;
+            border: 2px solid var(--primary-blue) !important;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
+        
+        .results-container {
+            background: var(--background-light);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1em;
+        }
+        
+        .result-value {
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        
+        .result-percentage {
+            color: var(--primary-blue);
+        }
+        
+        .result-pass {
+            color: var(--success-green);
+        }
+        
+        .result-fail {
+            color: var(--danger-red);
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d62d9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(26, 115, 232, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--background-light);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: #e8eaed;
+        }
+        
+        .formula-display {
+            background: #f8f9fa;
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            color: var(--primary-blue);
+        }
+        
+        .formula-display strong {
+            color: var(--text-primary);
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .calculator-container {
+                padding: 25px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .result-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .result-value {
+                align-self: flex-end;
+            }
+        }
+        
+        .calculation-steps {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+        
+        .calculation-steps h4 {
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+        
+        .calculation-steps ol {
+            padding-left: 20px;
+        }
+        
+        .calculation-steps li {
+            margin-bottom: 8px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="calculator-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-calculator"></i>
+                UHS Final Marks Calculator
+            </h1>
+            <p class="subtitle">Method 2: Combined Internal Score</p>
+            <span class="organization">
+                <i class="fas fa-users"></i> UHS Semester Saviours
+            </span>
+        </div>
+
+        <!-- Method Information -->
+        <div class="method-info">
+            <h3><i class="fas fa-info-circle"></i> About This Method</h3>
+            <p>Use this calculator if you already know your <span class="highlight">total internal percentage out of 20%</span>.</p>
+            <ul>
+                <li><strong>Internal Score (20%):</strong> Combined Midterm + Internal Assessment marks</li>
+                <li><strong>Final Exam (80%):</strong> Based on your expected final term marks</li>
+                <li>Enter data only in <span class="highlight">blue cells</span></li>
+            </ul>
+            <p><strong>Formula:</strong> Final Percentage = Internal Score + ((Final Obtained / Final Total) × 80)</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <h2><i class="fas fa-edit"></i> Enter Your Marks</h2>
+            <div class="input-grid">
+                <div class="form-group full-width">
+                    <label for="combinedInternal">
+                        Combined Internal Score
+                        <span class="label-hint">Mid Term + Internal Assessment (Out of 20%)</span>
+                    </label>
+                    <input type="number" id="combinedInternal" class="blue-cell" min="0" max="20" step="0.1" placeholder="e.g., 18">
+                </div>
+                
+                <div class="form-group">
+                    <label for="finalTotal">
+                        Final Term Total Marks
+                        <span class="label-hint">Out of 60</span>
+                    </label>
+                    <input type="number" id="finalTotal" class="blue-cell" min="0" max="100" value="60">
+                </div>
+                
+                <div class="form-group">
+                    <label for="finalObtained">
+                        Expected Final Term Marks
+                        <span class="label-hint">Enter expected marks</span>
+                    </label>
+                    <input type="number" id="finalObtained" class="blue-cell" min="0" max="60" placeholder="e.g., 50">
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-container">
+            <h2><i class="fas fa-chart-bar"></i> Calculation Results</h2>
+            
+            <div class="result-row">
+                <span class="result-label">UHS Final Percentage:</span>
+                <span id="finalPercentage" class="result-value result-percentage">--%</span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Status:</span>
+                <span id="remarks" class="result-value">
+                    <span class="status-indicator status-pending">
+                        <i class="fas fa-clock"></i> Pending
+                    </span>
+                </span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Marks needed to reach 50%:</span>
+                <span id="marksNeeded" class="result-value">--</span>
+            </div>
+        </div>
+
+        <!-- Formula Display -->
+        <div class="formula-display">
+            <strong>Calculation Formula:</strong><br>
+            Final Percentage = Internal Score + (Final Obtained ÷ Final Total × 80)
+        </div>
+
+        <!-- Calculation Steps (Hidden by default, shows on calculation) -->
+        <div class="calculation-steps" id="calculationSteps" style="display: none;">
+            <h4><i class="fas fa-cogs"></i> Calculation Steps</h4>
+            <ol id="stepsList">
+                <!-- Steps will be populated by JavaScript -->
+            </ol>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-primary" onclick="calculateMarks()">
+                <i class="fas fa-calculator"></i> Calculate Now
+            </button>
+            <button class="btn btn-secondary" onclick="resetAll()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Format number to 2 decimal places
+        function formatNumber(num) {
+            if (isNaN(num) || num === null) return '--';
+            return parseFloat(num).toFixed(2);
+        }
+
+        // Calculate marks
+        function calculateMarks() {
+            // Get input values
+            const combinedInternal = parseFloat(document.getElementById('combinedInternal').value) || 0;
+            const finalTotal = parseFloat(document.getElementById('finalTotal').value) || 0;
+            const finalObtained = parseFloat(document.getElementById('finalObtained').value) || 0;
+
+            // Validation
+            if (!finalTotal) {
+                document.getElementById('finalPercentage').textContent = "Missing value";
+                document.getElementById('remarks').innerHTML = '<span class="status-indicator status-pending"><i class="fas fa-exclamation-triangle"></i> Complete all fields</span>';
+                document.getElementById('marksNeeded').textContent = "Enter final total";
+                hideCalculationSteps();
+                return;
+            }
+
+            if (finalObtained > finalTotal) {
+                document.getElementById('finalPercentage').textContent = "Error";
+                document.getElementById('remarks').innerHTML = '<span class="status-indicator status-fail"><i class="fas fa-exclamation-circle"></i> Obtained > Total</span>';
+                document.getElementById('marksNeeded').textContent = "Check marks";
+                hideCalculationSteps();
+                return;
+            }
+
+            // Calculate final percentage (Excel formula: B14+((F14/E14)*80))
+            const finalPercentage = combinedInternal + ((finalObtained / finalTotal) * 80);
+            
+            // Prepare calculation steps
+            const steps = [
+                `Internal Score: ${formatNumber(combinedInternal)}%`,
+                `Final Marks Percentage: (${formatNumber(finalObtained)} ÷ ${formatNumber(finalTotal)}) × 80 = ${formatNumber((finalObtained / finalTotal) * 80)}%`,
+                `Final Percentage: ${formatNumber(combinedInternal)} + ${formatNumber((finalObtained / finalTotal) * 80)} = ${formatNumber(finalPercentage)}%`
+            ];
+
+            // Determine remarks
+            let remarksHtml = '';
+            if (finalPercentage >= 50) {
+                remarksHtml = '<span class="status-indicator status-pass"><i class="fas fa-check-circle"></i> Pass</span>';
+            } else {
+                remarksHtml = '<span class="status-indicator status-fail"><i class="fas fa-exclamation-circle"></i> Fail</span>';
+            }
+
+            // Calculate marks needed to reach 50%
+            let marksNeededText = '';
+            if (finalPercentage >= 50) {
+                marksNeededText = '✅ You passed';
+            } else {
+                const marksNeeded = Math.ceil((50 - combinedInternal) * (finalTotal / 80));
+                marksNeededText = `${marksNeeded} marks`;
+                steps.push(`Marks needed to reach 50%: (50 - ${formatNumber(combinedInternal)}) × (${formatNumber(finalTotal)} ÷ 80) = ${marksNeeded} marks`);
+            }
+
+            // Update display
+            document.getElementById('finalPercentage').textContent = `${formatNumber(finalPercentage)}%`;
+            document.getElementById('remarks').innerHTML = remarksHtml;
+            document.getElementById('marksNeeded').textContent = marksNeededText;
+            
+            // Show calculation steps
+            showCalculationSteps(steps);
+        }
+
+        // Show calculation steps
+        function showCalculationSteps(steps) {
+            const stepsContainer = document.getElementById('calculationSteps');
+            const stepsList = document.getElementById('stepsList');
+            
+            stepsList.innerHTML = '';
+            steps.forEach(step => {
+                const li = document.createElement('li');
+                li.textContent = step;
+                stepsList.appendChild(li);
+            });
+            
+            stepsContainer.style.display = 'block';
+        }
+
+        // Hide calculation steps
+        function hideCalculationSteps() {
+            document.getElementById('calculationSteps').style.display = 'none';
+        }
+
+        // Reset all fields
+        function resetAll() {
+            document.getElementById('combinedInternal').value = '';
+            document.getElementById('finalTotal').value = 60;
+            document.getElementById('finalObtained').value = '';
+            document.getElementById('finalPercentage').textContent = '--%';
+            document.getElementById('remarks').innerHTML = '<span class="status-indicator status-pending"><i class="fas fa-clock"></i> Pending</span>';
+            document.getElementById('marksNeeded').textContent = '--';
+            hideCalculationSteps();
+        }
+
+        // Auto-calculate when user stops typing
+        let timeout;
+        function setupAutoCalculate() {
+            const inputs = document.querySelectorAll('.blue-cell');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => {
+                        calculateMarks();
+                    }, 800);
+                });
+            });
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            setupAutoCalculate();
+            
+            // Add example values on click (for demo purposes)
+            document.getElementById('combinedInternal').addEventListener('click', function() {
+                if (this.value === '') {
+                    this.value = '18';
+                    calculateMarks();
+                }
+            });
+            
+            document.getElementById('finalObtained').addEventListener('click', function() {
+                if (this.value === '') {
+                    this.value = '50';
+                    calculateMarks();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
